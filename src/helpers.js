@@ -163,9 +163,13 @@ export const generateMonthlyExpensesForBudget = (budgetId) => {
   });
 };
 
-// delete recurring expense template
+// delete recurring expense template and associated generated expenses
 export const deleteRecurringExpense = (id) => {
   const existingRecurringExpenses = fetchData("recurringExpenses") ?? [];
-  const newData = existingRecurringExpenses.filter((item) => item.id !== id);
-  return localStorage.setItem("recurringExpenses", JSON.stringify(newData));
+  const newRecurringExpenses = existingRecurringExpenses.filter((item) => item.id !== id);
+  localStorage.setItem("recurringExpenses", JSON.stringify(newRecurringExpenses));
+
+  const existingExpenses = fetchData("expenses") ?? [];
+  const newExpenses = existingExpenses.filter((item) => item.recurringId !== id);
+  return localStorage.setItem("expenses", JSON.stringify(newExpenses));
 };
