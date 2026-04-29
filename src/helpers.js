@@ -92,3 +92,80 @@ export const formatCurrency = (amt) => {
     currency: "USD",
   });
 };
+
+// Get current month in YYYY-MM format
+export const getCurrentMonth = () => {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+};
+
+// create recurring expense template
+export const createRecurringExpense = ({ name, amount, budgetId }) => {
+  const newItem = {
+    id: crypto.randomUUID(),
+    name: name,
+    createdAt: Date.now(),
+    amount: +amount,
+    budgetId: budgetId,
+    isRecurring: true,
+  };
+  const existingRecurringExpenses = fetchData("recurringExpenses") ?? [];
+  return localStorage.setItem(
+    "recurringExpenses",
+    JSON.stringify([...existingRecurringExpenses, newItem])
+  );
+};
+
+// generate monthly instance from recurring expense template
+export const generateMonthlyExpense = (recurringExpense, month) => {
+  const newItem = {
+    id: crypto.randomUUID(),
+    name: recurringExpense.name,
+    createdAt: Date.now(),
+    amount: recurringExpense.amount,
+    budgetId: recurringExpense.budgetId,
+    recurringId: recurringExpense.id,
+    generatedMonth: month,
+    isRecurring: false,
+  };
+  const existingExpenses = fetchData("expenses") ?? [];
+  return localStorage.setItem(
+    "expenses",
+    JSON.stringify([...existingExpenses, newItem])
+  );
+};
+
+// check if recurring expense has been generated for the month
+export const isGeneratedThisMonth = (recurringExpenseId, month) => {
+  const expenses = fetchData("expenses") ?? [];
+  return expenses.some(
+    (expense) =>
+      expense.recurringId === recurringExpenseId &&
+      expense.generatedMonth === month
+  );
+};
+
+// generate all monthly instances for current month
+export const generateMonthlyExpensesForBudget = (budgetId) => {
+  const recurringExpenses =
+    getAllMatchingItems({
+      category: "recurringExpenses",
+      key: "budgetId",
+      value: budgetId,
+    }) ?? [];
+  
+  const currentMonth = getCurrentMonth();
+  
+  recurringExpenses.forEach((recurringExpense) => {
+    if (!isGeneratedThisMonth(recurringExpense.id, currentMonth)) {
+      generateMonthlyExpense(recurringExpense, currentMonth);
+    }
+  });
+};
+
+// delete recurring expense template
+export const deleteRecurringExpense = (id) => {
+  const existingRecurringExpenses = fetchData("recurringExpenses") ?? [];
+  const newData = existingRecurringExpenses.filter((item) => item.id !== id);
+  return localStorage.setItem("recurringExpenses", JSON.stringify(newData));
+};

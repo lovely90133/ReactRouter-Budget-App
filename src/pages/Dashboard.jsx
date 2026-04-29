@@ -12,7 +12,18 @@ import BudgetItem from "../components/BudgetItem";
 import Table from "../components/Table";
 
 //  helper functions
-import { createBudget, createExpense, fetchData, waait, deleteItem } from "../helpers"
+import {
+  createBudget,
+  createExpense,
+  createRecurringExpense,
+  fetchData,
+  waait,
+  deleteItem,
+  getAllMatchingItems,
+  getCurrentMonth,
+  isGeneratedThisMonth,
+  generateMonthlyExpense,
+} from "../helpers"
 
 // loader
 export function dashboardLoader() {
@@ -53,14 +64,42 @@ export async function dashboardAction({ request }) {
 
   if (_action === "createExpense") {
     try {
-      createExpense({
-        name: values.newExpense,
-        amount: values.newExpenseAmount,
-        budgetId: values.newExpenseBudget
-      })
-      return toast.dark(`Expense ${values.newExpense} created!`)
+      const isRecurring = values.isRecurring === "on";
+      const budgetId = values.newExpenseBudget;
+
+      if (isRecurring) {
+        const recurringExpense = {
+          name: values.newExpense,
+          amount: values.newExpenseAmount,
+          budgetId: budgetId,
+        };
+        createRecurringExpense(recurringExpense);
+
+        const currentMonth = getCurrentMonth();
+        const recurringExpenses = getAllMatchingItems({
+          category: "recurringExpenses",
+          key: "budgetId",
+          value: budgetId,
+        });
+        const newRecurringExpense = recurringExpenses.find(
+          (re) => re.name === values.newExpense && re.amount === +values.newExpenseAmount
+        );
+
+        if (newRecurringExpense && !isGeneratedThisMonth(newRecurringExpense.id, currentMonth)) {
+          generateMonthlyExpense(newRecurringExpense, currentMonth);
+        }
+
+        return toast.dark(`Recurring expense ${values.newExpense} created!`);
+      } else {
+        createExpense({
+          name: values.newExpense,
+          amount: values.newExpenseAmount,
+          budgetId: budgetId,
+        });
+        return toast.dark(`Expense ${values.newExpense} created!`);
+      }
     } catch (e) {
-      throw new Error("There was a problem creating your expense.")
+      throw new Error("There was a problem creating your expense.");
     }
   }
 

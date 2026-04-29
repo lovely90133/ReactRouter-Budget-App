@@ -77,6 +77,16 @@ const AddExpenseForm = ({ budgets }) => {
             }
           </select>
         </div>
+        <div className="grid-xs">
+          <label className="checkbox-label">
+            <input
+              type="checkbox"
+              name="isRecurring"
+              id="isRecurring"
+            />
+            <span>Monthly Recurring Expense</span>
+          </label>
+        </div>
         <input type="hidden" name="_action" value="createExpense" />
         <button type="submit" className="btn btn--dark" disabled={isSubmitting}>
           {

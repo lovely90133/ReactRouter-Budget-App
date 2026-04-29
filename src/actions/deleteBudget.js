@@ -5,7 +5,7 @@ import { redirect } from "react-router-dom";
 import { toast } from "react-toastify";
 
 // helpers
-import { deleteItem, getAllMatchingItems } from "../helpers";
+import { deleteItem, getAllMatchingItems, deleteRecurringExpense } from "../helpers";
 
 export function deleteBudget({ params }) {
   try {
@@ -25,6 +25,16 @@ export function deleteBudget({ params }) {
         key: "expenses",
         id: expense.id,
       });
+    });
+
+    const associatedRecurringExpenses = getAllMatchingItems({
+      category: "recurringExpenses",
+      key: "budgetId",
+      value: params.id,
+    });
+
+    associatedRecurringExpenses.forEach((recurringExpense) => {
+      deleteRecurringExpense(recurringExpense.id);
     });
 
     toast.dark("Budget deleted successfully!");
