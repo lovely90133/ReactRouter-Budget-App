@@ -77,6 +77,13 @@ const AddExpenseForm = ({ budgets }) => {
             }
           </select>
         </div>
+        {budgets.length === 1 && (
+          <input
+            type="hidden"
+            name="newExpenseBudget"
+            value={budgets[0].id}
+          />
+        )}
         <div className="grid-xs">
           <label className="checkbox-label">
             <input
